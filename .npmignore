@@ -1,0 +1,28 @@
+# Source and tests — only ship built dist/
+src/
+test/
+examples/
+
+# Dev configs
+tsconfig.json
+tsup.config.ts
+vitest.config.ts
+.eslintrc*
+.prettierrc*
+
+# Repo/meta files not needed in the tarball
+.github/
+.gitignore
+.npmignore
+.env
+.env.*
+CONTRIBUTING.md
+CHANGELOG.md
+SECURITY.md
+
+# Logs & temp
+node_modules/
+coverage/
+.vitest-cache/
+*.log
+*.tgz

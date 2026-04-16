@@ -1,0 +1,61 @@
+{
+  "name": "@scrappey/langchain",
+  "version": "0.1.0",
+  "description": "LangChain.js document loader for Scrappey — scrape web pages as Markdown for LLM ingestion, bypassing anti-bot protections.",
+  "keywords": [
+    "langchain",
+    "langchainjs",
+    "document-loader",
+    "scrappey",
+    "web-scraping",
+    "markdown",
+    "rag",
+    "cloudflare"
+  ],
+  "homepage": "https://scrappey.com",
+  "license": "MIT",
+  "author": "pim <pim@toplistbot.com>",
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit",
+    "prepublishOnly": "npm run typecheck && npm run test && npm run build"
+  },
+  "peerDependencies": {
+    "@langchain/core": ">=0.3.0 <0.4.0"
+  },
+  "devDependencies": {
+    "@langchain/core": "^0.3.0",
+    "@types/node": "^20.11.0",
+    "tsup": "^8.0.0",
+    "typescript": "^5.4.0",
+    "vitest": "^1.4.0"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/toplistbot/langchain-scrappey"
+  }
+}
