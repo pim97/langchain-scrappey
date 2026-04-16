@@ -124,9 +124,9 @@ export class ScrappeyLoader extends BaseDocumentLoader {
 
   private payload(url: string): Record<string, unknown> {
     const body: Record<string, unknown> = { cmd: "request.get", url };
-    // `markdown: "true"` is Scrappey's canonical flag for Markdown output.
-    // It's a string, not a boolean — confirmed by upstream API contract.
-    if (this.mode === "markdown") body.markdown = "true";
+    // `markdown: true` (boolean) is what Scrappey honors. The string "true"
+    // is silently ignored — verified live against publisher.scrappey.com.
+    if (this.mode === "markdown") body.markdown = true;
     return body;
   }
 
@@ -175,6 +175,15 @@ export class ScrappeyLoader extends BaseDocumentLoader {
       statusCode = 200;
     }
 
+    // Content location depends on mode. When the user asked for Markdown,
+    // Scrappey returns it on `solution.markdown` (separate from the raw
+    // `solution.response` HTML). Fall back to `response` if the backend
+    // didn't populate `markdown` — better to return something than nothing.
+    const pageContent =
+      this.mode === "markdown"
+        ? (solution.markdown ?? solution.response ?? "")
+        : (solution.response ?? "");
+
     const metadata: ScrappeyDocumentMetadata = {
       source: url,
       statusCode,
@@ -184,6 +193,7 @@ export class ScrappeyLoader extends BaseDocumentLoader {
         cmd: "request.get",
         ...(body.data ? { data: body.data } : {}),
         ...(body.session ? { session: body.session } : {}),
+        ...(solution.type ? { type: solution.type } : {}),
         ...(solution.currentUrl ? { currentUrl: solution.currentUrl } : {}),
         ...(solution.cookieString
           ? { cookieString: solution.cookieString }
@@ -192,7 +202,7 @@ export class ScrappeyLoader extends BaseDocumentLoader {
     };
 
     return new Document<ScrappeyDocumentMetadata>({
-      pageContent: solution.response ?? "",
+      pageContent,
       metadata,
     });
   }

@@ -95,6 +95,7 @@ Each URL produces one `Document`:
 | `metadata.scrappey.cmd`            | `string`  | Always `"request.get"` in v0.1                             |
 | `metadata.scrappey.data?`          | `string`  | Scrappey's top-level success marker, typically `"success"` |
 | `metadata.scrappey.session?`       | `string`  | Session ID Scrappey used for the request                   |
+| `metadata.scrappey.type?`          | `string`  | How Scrappey executed the scrape (`"browser"`, `"request"`, …) |
 | `metadata.scrappey.currentUrl?`    | `string`  | Final URL after redirects                                  |
 | `metadata.scrappey.cookieString?`  | `string`  | Cookies set by the page, if any                            |
 

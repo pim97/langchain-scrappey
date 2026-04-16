@@ -60,6 +60,8 @@ export interface ScrappeyDocumentMetadata {
     /** Top-level Scrappey success marker: `"success"` when the scrape worked. */
     data?: string;
     session?: string;
+    /** How Scrappey executed the scrape (e.g. `"browser"`, `"request"`). */
+    type?: string;
     currentUrl?: string;
     cookieString?: string;
   };
@@ -68,8 +70,16 @@ export interface ScrappeyDocumentMetadata {
 /** Shape of a successful Scrappey API response. */
 export interface ScrappeyApiResponse {
   solution: {
-    response: string;
+    /** Raw HTML body. Present on every successful scrape. */
+    response?: string;
+    /**
+     * Server-side Markdown conversion. Present only when the request was
+     * made with `markdown: "true"` AND the Scrappey backend honored it.
+     */
+    markdown?: string;
     verified: boolean;
+    /** e.g. `"browser"`, `"request"` — how Scrappey executed the scrape. */
+    type?: string;
     /** Optional — Scrappey omits this on many endpoints/cmds. */
     statusCode?: number | string;
     currentUrl?: string;

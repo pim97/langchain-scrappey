@@ -1,6 +1,6 @@
 {
   "name": "@scrappey/langchain",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "LangChain.js document loader for Scrappey — scrape web pages as Markdown for LLM ingestion, bypassing anti-bot protections.",
   "keywords": [
     "langchain",

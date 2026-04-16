@@ -85,7 +85,7 @@ describe("ScrappeyLoader — construction", () => {
 });
 
 describe("ScrappeyLoader — request shape", () => {
-  it("sends markdown: 'true' by default", async () => {
+  it("sends markdown: true (boolean) by default", async () => {
     const fetchMock = mockFetchOnce(cannedResponse());
     const loader = new ScrappeyLoader({
       apiKey: API_KEY,
@@ -101,7 +101,7 @@ describe("ScrappeyLoader — request shape", () => {
     expect(JSON.parse(init.body as string)).toEqual({
       cmd: "request.get",
       url: "https://example.com/path",
-      markdown: "true",
+      markdown: true,
     });
   });
 
@@ -242,6 +242,71 @@ describe("ScrappeyLoader — Document output", () => {
       session: "sess-xyz",
       currentUrl: "https://example.com/",
     });
+  });
+
+  it("reads pageContent from solution.markdown when mode: 'markdown' and server returned it", async () => {
+    mockFetchOnce({
+      solution: {
+        response: "<html><body>raw</body></html>",
+        markdown: "# Converted\n\nBody text.",
+        verified: true,
+        type: "browser",
+      },
+      data: "success",
+      session: "sess-md",
+      timeElapsed: 6153,
+    });
+
+    const loader = new ScrappeyLoader({
+      apiKey: API_KEY,
+      urls: "https://example.com",
+      // mode defaults to "markdown"
+    });
+    const [doc] = await loader.load();
+
+    expect(doc!.pageContent).toBe("# Converted\n\nBody text.");
+    expect(doc!.metadata.scrappey.type).toBe("browser");
+  });
+
+  it("falls back to solution.response when mode: 'markdown' but server didn't convert", async () => {
+    mockFetchOnce({
+      solution: {
+        response: "<html>not yet converted</html>",
+        verified: true,
+      },
+      data: "success",
+      timeElapsed: 10,
+    });
+
+    const loader = new ScrappeyLoader({
+      apiKey: API_KEY,
+      urls: "https://example.com",
+      mode: "markdown",
+    });
+    const [doc] = await loader.load();
+
+    expect(doc!.pageContent).toBe("<html>not yet converted</html>");
+  });
+
+  it("ignores solution.markdown when mode: 'html' even if server returned both", async () => {
+    mockFetchOnce({
+      solution: {
+        response: "<html>raw</html>",
+        markdown: "# md",
+        verified: true,
+      },
+      data: "success",
+      timeElapsed: 10,
+    });
+
+    const loader = new ScrappeyLoader({
+      apiKey: API_KEY,
+      urls: "https://example.com",
+      mode: "html",
+    });
+    const [doc] = await loader.load();
+
+    expect(doc!.pageContent).toBe("<html>raw</html>");
   });
 
   it("leaves statusCode at 0 when neither field nor data marker is present", async () => {
